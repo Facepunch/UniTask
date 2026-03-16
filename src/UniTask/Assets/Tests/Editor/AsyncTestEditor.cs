@@ -406,8 +406,6 @@ namespace Cysharp.Threading.TasksTests
             Profiler.EndSample();
 
             Profiler.BeginSample("Task.Run");
-            // TODO: Currently allocates AsyncUniTask<TStateMachine>(); in StateMachineRunner.SetStateMachine
-            // because it's not released to pool properly
             UniTask uniTask = UniTask.RunOnThreadPool(work, configureAwait: false);
             Profiler.EndSample();
 
@@ -415,6 +413,10 @@ namespace Cysharp.Threading.TasksTests
             while (uniTask.Status != UniTaskStatus.Succeeded)
             {
             }
+            // Above busy-spinning emulates awaiting the task, but it's missing the actual access to results
+            // that compiler injects when running via await. With it missing, UniTask doesn't get notified
+            // when it can recycle internal state
+            uniTask.GetAwaiter().GetResult();
             Profiler.EndSample();
             Profiler.enabled = false;
 
