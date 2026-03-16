@@ -1,9 +1,10 @@
 ﻿#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
+using Cysharp.Threading.Tasks.Internal;
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks.Internal;
+using static Cysharp.Threading.Tasks.Internal.ArrayPoolUtil;
 
 namespace Cysharp.Threading.Tasks
 {
@@ -26,6 +27,46 @@ namespace Cysharp.Threading.Tasks
                 var promise = new WhenAllPromise<T>(span.Array, span.Length); // consumed array in constructor.
                 return new UniTask<T[]>(promise, 0);
             }
+        }
+
+        public static UniTask WhenAll(UniTask t1, UniTask t2, UniTask t3)
+        {
+            if (t1.Status.IsCompleted()
+                && t2.Status.IsCompleted()
+                && t3.Status.IsCompleted())
+            {
+                t1.GetAwaiter().GetResult(); // trigger cleanup
+                t2.GetAwaiter().GetResult();
+                t3.GetAwaiter().GetResult();
+                return UniTask.CompletedTask;
+            }
+            var pool = ArrayPool<UniTask>.Shared;
+            const int ArraySize = 3;
+            var buffer = pool.Rent(ArraySize);
+            using RentArray<UniTask> array = new(buffer, ArraySize, pool);
+            array.Array[0] = t1;
+            array.Array[1] = t2;
+            array.Array[2] = t3;
+            WhenAllPromise promise = new(array.Array, array.Length);
+            return new UniTask(promise, 0);
+        }
+
+        public static UniTask WhenAll(UniTask t1, UniTask t2)
+        {
+            if(t1.Status.IsCompleted() && t2.Status.IsCompleted())
+            {
+                t1.GetAwaiter().GetResult(); // trigger cleanup
+                t2.GetAwaiter().GetResult();
+                return UniTask.CompletedTask;
+            }
+            var pool = ArrayPool<UniTask>.Shared;
+            const int ArraySize = 2;
+            var buffer = pool.Rent(ArraySize);
+            using RentArray<UniTask> array = new(buffer, ArraySize, pool);
+            array.Array[0] = t1;
+            array.Array[1] = t2;
+            WhenAllPromise promise = new(array.Array, array.Length);
+            return new UniTask(promise, 0);
         }
 
         public static UniTask WhenAll(params UniTask[] tasks)

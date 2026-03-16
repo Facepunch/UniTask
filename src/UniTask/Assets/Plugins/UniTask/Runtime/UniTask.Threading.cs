@@ -1,10 +1,11 @@
 ﻿#pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
+using Cysharp.Threading.Tasks.Internal;
 using System;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-using Cysharp.Threading.Tasks.Internal;
 
 namespace Cysharp.Threading.Tasks
 {
@@ -195,12 +196,31 @@ namespace Cysharp.Threading.Tasks
         {
             static readonly WaitCallback switchToCallback = Callback;
 
+            class PooledRunner : ITaskPoolNode<PooledRunner>
+            {
+                PooledRunner nextNode;
+                ref PooledRunner ITaskPoolNode<PooledRunner>.NextNode => ref nextNode;
+
+                public Action Continuation;
+                public object PoolWorkItem;
+            };
+
+            static TaskPool<PooledRunner> pooledRunners;
+            static bool usePoolRunners;
+
             public bool IsCompleted => false;
             public void GetResult() { }
 
             public void OnCompleted(Action continuation)
             {
-                ThreadPool.QueueUserWorkItem(switchToCallback, continuation);
+                if (usePoolRunners)
+                {
+                    EnqueueTask(continuation);
+                }
+                else
+                {
+                    ThreadPool.QueueUserWorkItem(switchToCallback, continuation);
+                }
             }
 
             public void UnsafeOnCompleted(Action continuation)
@@ -208,7 +228,14 @@ namespace Cysharp.Threading.Tasks
 #if NETCOREAPP3_1
                 ThreadPool.UnsafeQueueUserWorkItem(ThreadPoolWorkItem.Create(continuation), false);
 #else
-                ThreadPool.UnsafeQueueUserWorkItem(switchToCallback, continuation);
+                if (usePoolRunners)
+                {
+                    EnqueueTask(continuation);
+                }
+                else
+                {
+                    ThreadPool.UnsafeQueueUserWorkItem(switchToCallback, continuation);
+                }
 #endif
             }
 
@@ -216,6 +243,106 @@ namespace Cysharp.Threading.Tasks
             {
                 var continuation = (Action)state;
                 continuation();
+            }
+
+            static object[] workItemParams;
+            static Func<object> createWorkItem;
+            static Action<object, object, object> updateWorkItem;
+            static object[] enqueueParams;
+            static Action<object> enqueueWorkItem;
+
+            public static void SetPoolRunnersActive(bool newState)
+            {
+                if (newState)
+                {
+                    Assembly mscorlibAssembly = Assembly.GetAssembly(typeof(ThreadPool));
+                    Module[] modules = mscorlibAssembly.GetModules();
+                    Type poolGlobalsType = null;
+                    Type threadPoolWorkQueueType = null;
+                    Type workItemCBType = null;
+                    Type stackMarkType = null;
+                    foreach (Module module in modules) // unlikely more than 1, but playing it safe
+                    {
+                        poolGlobalsType ??= module.GetType("System.Threading.ThreadPoolGlobals");
+                        threadPoolWorkQueueType ??= module.GetType("System.Threading.ThreadPoolWorkQueue");
+                        workItemCBType ??= module.GetType("System.Threading.QueueUserWorkItemCallback");
+                        stackMarkType ??= module.GetType("System.Threading.StackCrawlMark");
+                    }
+
+                    // using lambdas to reduce amount of manually captured/cached state
+                    createWorkItem = () =>
+                    {
+                        object stackMark = Activator.CreateInstance(stackMarkType); // value type
+                        workItemParams[3] = stackMark;
+                        BindingFlags ctorFlags = BindingFlags.DeclaredOnly | BindingFlags.NonPublic
+                            | BindingFlags.Instance | BindingFlags.CreateInstance;
+                        return Activator.CreateInstance(workItemCBType, ctorFlags,
+                            null, workItemParams, null);
+                    };
+
+                    BindingFlags privateFieldFlags = BindingFlags.DeclaredOnly | BindingFlags.Instance
+                        | BindingFlags.NonPublic;
+                    FieldInfo callbackField = workItemCBType.GetMember("callback", privateFieldFlags)[0] as FieldInfo;
+                    FieldInfo stateField = workItemCBType.GetMember("state", privateFieldFlags)[0] as FieldInfo;
+
+                    updateWorkItem = (object workItem, object callback, object state) =>
+                    {
+                        callbackField.SetValue(workItem, callback);
+                        stateField.SetValue(workItem, state);
+                    };
+
+                    BindingFlags staticFieldFlags = BindingFlags.DeclaredOnly | BindingFlags.Static
+                        | BindingFlags.Public;
+                    FieldInfo workQueueField = poolGlobalsType.GetMember("workQueue", staticFieldFlags)[0]
+                        as FieldInfo;
+                    object globalWorkQueue = workQueueField.GetValue(null);
+
+                    BindingFlags publicFieldFlags = BindingFlags.DeclaredOnly | BindingFlags.Instance
+                            | BindingFlags.Public;
+                    MethodInfo enqueueMethod = threadPoolWorkQueueType.GetMember("Enqueue", publicFieldFlags)[0]
+                            as MethodInfo;
+                    enqueueWorkItem = (object callback) =>
+                    {
+                        enqueueParams[0] = callback;
+                        // TODO: we use isDefault as false, which prevents context from flowing
+                        // This could be a problem for OnContinue (as it tries to flow context downstream)
+                        enqueueMethod.Invoke(globalWorkQueue, enqueueParams);
+                    };
+
+                    // defaults
+                    workItemParams = new object[] { 
+                        /* callback */ null, 
+                        /* stateObj */ null, 
+                        /* isCompressed */ false, 
+                        /* stackMark */ null
+                    };
+                    enqueueParams = new object[] { /* callback */ null, /* forceGlobal: */ true };
+                }
+
+                usePoolRunners = newState;
+            }
+
+            public static void DisablePoolRunners() => usePoolRunners = false;
+
+            static readonly WaitCallback switchToPooledRunner = PooledRunnerCallback;
+
+            static void EnqueueTask(Action continuation)
+            {
+                if (!pooledRunners.TryPop(out PooledRunner runner))
+                {
+                    runner = new();
+                    runner.PoolWorkItem = createWorkItem();
+                }
+                updateWorkItem(runner.PoolWorkItem, switchToPooledRunner, runner);
+                runner.Continuation = continuation;
+                enqueueWorkItem(runner.PoolWorkItem);
+            }
+
+            static void PooledRunnerCallback(object state)
+            {
+                PooledRunner runner = (PooledRunner)state;
+                runner.Continuation();
+                pooledRunners.TryPush(runner);
             }
         }
 
