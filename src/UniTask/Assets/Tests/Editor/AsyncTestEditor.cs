@@ -399,9 +399,8 @@ namespace Cysharp.Threading.TasksTests
         [Test]
         public void RunOnThreadPool_Wait([Values] bool usePooling)
         {
-            SwitchToThreadPoolAwaitable.Awaiter.SetPoolRunnersActive(usePooling);
-
             Profiler.BeginSample("Ignore allocs");
+            SwitchToThreadPoolAwaitable.Awaiter.SetPoolRunnersActive(usePooling);
             Func<UniTask> work = Wait;
             Profiler.EndSample();
 
@@ -429,9 +428,8 @@ namespace Cysharp.Threading.TasksTests
         [Test]
         public void RunOnThreadPool_Compute([Values] bool usePooling)
         {
-            SwitchToThreadPoolAwaitable.Awaiter.SetPoolRunnersActive(usePooling);
-
             Profiler.BeginSample("Ignore allocs");
+            SwitchToThreadPoolAwaitable.Awaiter.SetPoolRunnersActive(usePooling);
             Func<UniTask<float>> work = Compute;
             Profiler.EndSample();
 
@@ -456,6 +454,40 @@ namespace Cysharp.Threading.TasksTests
             {
                 await Task.Delay(1);
                 return 42;
+            }
+        }
+
+        [Test]
+        public void RunOnThreadPool_WhenAll([Values] bool usePooling)
+        {
+            Profiler.BeginSample("Ignore allocs");
+            SwitchToThreadPoolAwaitable.Awaiter.SetPoolRunnersActive(usePooling);
+            Func<object, UniTask> work = Wait;
+            object state1 = 1;
+            object state2 = 2;
+            Profiler.EndSample();
+
+            Profiler.BeginSample("Task.Run");
+            UniTask uniTask1 = UniTask.RunOnThreadPool(work, state1, configureAwait: false);
+            UniTask uniTask2 = UniTask.RunOnThreadPool(work, state2, configureAwait: false);
+            // Allocates WhenAllPromise, but not much we can do about this
+            UniTask uniTask = UniTask.WhenAll(uniTask1, uniTask2);
+            Profiler.EndSample();
+
+            Profiler.BeginSample("Wait");
+            while (uniTask.Status != UniTaskStatus.Succeeded)
+            {
+            }
+            // Above busy-spinning emulates awaiting the task, but it's missing the actual access to results
+            // that compiler injects when running via await. With it missing, UniTask doesn't get notified
+            // when it can recycle internal state
+            uniTask.GetAwaiter().GetResult();
+            Profiler.EndSample();
+            Profiler.enabled = false;
+
+            static async UniTask Wait(object waitMs)
+            {
+                await Task.Delay((int)waitMs);
             }
         }
 #endif
