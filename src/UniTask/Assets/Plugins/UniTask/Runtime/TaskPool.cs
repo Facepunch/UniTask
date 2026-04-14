@@ -70,7 +70,6 @@ namespace Cysharp.Threading.Tasks
     public struct TaskPool<T>
         where T : class, ITaskPoolNode<T>
     {
-        int gate;
         int size;
         T root;
 
@@ -79,42 +78,36 @@ namespace Cysharp.Threading.Tasks
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPop(out T result)
         {
-            if (Interlocked.CompareExchange(ref gate, 1, 0) == 0)
+            while (true)
             {
-                var v = root;
-                if (!(v is null))
+                T currRoot = root;
+                if (currRoot == null)
                 {
-                    ref var nextNode = ref v.NextNode;
-                    root = nextNode;
-                    nextNode = null;
-                    size--;
-                    result = v;
-                    Volatile.Write(ref gate, 0);
+                    result = default;
+                    return false;
+                }
+                if (Interlocked.CompareExchange(ref root, root.NextNode, currRoot) == currRoot)
+                {
+                    Interlocked.Decrement(ref size);
+                    result = currRoot;
                     return true;
                 }
-
-                Volatile.Write(ref gate, 0);
             }
-            result = default;
-            return false;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPush(T item)
         {
-            if (Interlocked.CompareExchange(ref gate, 1, 0) == 0)
+            while (size < TaskPool.MaxPoolSize)
             {
-                if (size < TaskPool.MaxPoolSize)
+                T currRoot = root;
+                // important - ensure it's fully setup before competing for the root, otherwise if we win,
+                // then another thread can immediatelly steal partially setup item
+                item.NextNode = currRoot;
+                if (Interlocked.CompareExchange(ref root, item, currRoot) == currRoot)
                 {
-                    item.NextNode = root;
-                    root = item;
-                    size++;
-                    Volatile.Write(ref gate, 0);
+                    Interlocked.Increment(ref size);
                     return true;
-                }
-                else
-                {
-                    Volatile.Write(ref gate, 0);
                 }
             }
             return false;
