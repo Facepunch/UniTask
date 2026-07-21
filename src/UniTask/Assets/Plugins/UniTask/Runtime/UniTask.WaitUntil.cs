@@ -46,11 +46,9 @@ namespace Cysharp.Threading.Tasks
                 : WaitUntilValueChangedStandardObjectPromise<T, U>.Create(target, monitorFunction, equalityComparer, monitorTiming, cancellationToken, cancelImmediately, out token), token);
         }
 
-        sealed class WaitUntilPromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<WaitUntilPromise>
+        sealed class WaitUntilPromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<WaitUntilPromise> pool;
-            WaitUntilPromise nextNode;
-            public ref WaitUntilPromise NextNode => ref nextNode;
+            static TaskPool<WaitUntilPromise> pool = new();
 
             static WaitUntilPromise()
             {
@@ -172,11 +170,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitUntilPromise<T> : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<WaitUntilPromise<T>>
+        sealed class WaitUntilPromise<T> : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<WaitUntilPromise<T>> pool;
-            WaitUntilPromise<T> nextNode;
-            public ref WaitUntilPromise<T> NextNode => ref nextNode;
+            static TaskPool<WaitUntilPromise<T>> pool = new();
 
             static WaitUntilPromise()
             {
@@ -301,11 +297,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitWhilePromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<WaitWhilePromise>
+        sealed class WaitWhilePromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<WaitWhilePromise> pool;
-            WaitWhilePromise nextNode;
-            public ref WaitWhilePromise NextNode => ref nextNode;
+            static TaskPool<WaitWhilePromise> pool = new();
 
             static WaitWhilePromise()
             {
@@ -427,11 +421,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitWhilePromise<T> : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<WaitWhilePromise<T>>
+        sealed class WaitWhilePromise<T> : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<WaitWhilePromise<T>> pool;
-            WaitWhilePromise<T> nextNode;
-            public ref WaitWhilePromise<T> NextNode => ref nextNode;
+            static TaskPool<WaitWhilePromise<T>> pool = new();
 
             static WaitWhilePromise()
             {
@@ -556,11 +548,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitUntilCanceledPromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<WaitUntilCanceledPromise>
+        sealed class WaitUntilCanceledPromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<WaitUntilCanceledPromise> pool;
-            WaitUntilCanceledPromise nextNode;
-            public ref WaitUntilCanceledPromise NextNode => ref nextNode;
+            static TaskPool<WaitUntilCanceledPromise> pool = new();
 
             static WaitUntilCanceledPromise()
             {
@@ -666,11 +656,9 @@ namespace Cysharp.Threading.Tasks
         }
 
         // where T : UnityEngine.Object, can not add constraint
-        sealed class WaitUntilValueChangedUnityObjectPromise<T, U> : IUniTaskSource<U>, IPlayerLoopItem, ITaskPoolNode<WaitUntilValueChangedUnityObjectPromise<T, U>>
+        sealed class WaitUntilValueChangedUnityObjectPromise<T, U> : IUniTaskSource<U>, IPlayerLoopItem
         {
-            static TaskPool<WaitUntilValueChangedUnityObjectPromise<T, U>> pool;
-            WaitUntilValueChangedUnityObjectPromise<T, U> nextNode;
-            public ref WaitUntilValueChangedUnityObjectPromise<T, U> NextNode => ref nextNode;
+            static TaskPool<WaitUntilValueChangedUnityObjectPromise<T, U>> pool = new();
 
             static WaitUntilValueChangedUnityObjectPromise()
             {
@@ -810,12 +798,10 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitUntilValueChangedStandardObjectPromise<T, U> : IUniTaskSource<U>, IPlayerLoopItem, ITaskPoolNode<WaitUntilValueChangedStandardObjectPromise<T, U>>
+        sealed class WaitUntilValueChangedStandardObjectPromise<T, U> : IUniTaskSource<U>, IPlayerLoopItem
             where T : class
         {
-            static TaskPool<WaitUntilValueChangedStandardObjectPromise<T, U>> pool;
-            WaitUntilValueChangedStandardObjectPromise<T, U> nextNode;
-            public ref WaitUntilValueChangedStandardObjectPromise<T, U> NextNode => ref nextNode;
+            static TaskPool<WaitUntilValueChangedStandardObjectPromise<T, U>> pool = new();
 
             static WaitUntilValueChangedStandardObjectPromise()
             {

@@ -82,11 +82,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AsyncOperationConfiguredSource : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<AsyncOperationConfiguredSource>
+        sealed class AsyncOperationConfiguredSource : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<AsyncOperationConfiguredSource> pool;
-            AsyncOperationConfiguredSource nextNode;
-            public ref AsyncOperationConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AsyncOperationConfiguredSource> pool = new();
 
             static AsyncOperationConfiguredSource()
             {
@@ -312,11 +310,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class ResourceRequestConfiguredSource : IUniTaskSource<UnityEngine.Object>, IPlayerLoopItem, ITaskPoolNode<ResourceRequestConfiguredSource>
+        sealed class ResourceRequestConfiguredSource : IUniTaskSource<UnityEngine.Object>, IPlayerLoopItem
         {
-            static TaskPool<ResourceRequestConfiguredSource> pool;
-            ResourceRequestConfiguredSource nextNode;
-            public ref ResourceRequestConfiguredSource NextNode => ref nextNode;
+            static TaskPool<ResourceRequestConfiguredSource> pool = new();
 
             static ResourceRequestConfiguredSource()
             {
@@ -547,11 +543,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AssetBundleRequestConfiguredSource : IUniTaskSource<UnityEngine.Object>, IPlayerLoopItem, ITaskPoolNode<AssetBundleRequestConfiguredSource>
+        sealed class AssetBundleRequestConfiguredSource : IUniTaskSource<UnityEngine.Object>, IPlayerLoopItem
         {
-            static TaskPool<AssetBundleRequestConfiguredSource> pool;
-            AssetBundleRequestConfiguredSource nextNode;
-            public ref AssetBundleRequestConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AssetBundleRequestConfiguredSource> pool = new();
 
             static AssetBundleRequestConfiguredSource()
             {
@@ -783,11 +777,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AssetBundleCreateRequestConfiguredSource : IUniTaskSource<AssetBundle>, IPlayerLoopItem, ITaskPoolNode<AssetBundleCreateRequestConfiguredSource>
+        sealed class AssetBundleCreateRequestConfiguredSource : IUniTaskSource<AssetBundle>, IPlayerLoopItem
         {
-            static TaskPool<AssetBundleCreateRequestConfiguredSource> pool;
-            AssetBundleCreateRequestConfiguredSource nextNode;
-            public ref AssetBundleCreateRequestConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AssetBundleCreateRequestConfiguredSource> pool = new();
 
             static AssetBundleCreateRequestConfiguredSource()
             {
@@ -1034,11 +1026,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class UnityWebRequestAsyncOperationConfiguredSource : IUniTaskSource<UnityWebRequest>, IPlayerLoopItem, ITaskPoolNode<UnityWebRequestAsyncOperationConfiguredSource>
+        sealed class UnityWebRequestAsyncOperationConfiguredSource : IUniTaskSource<UnityWebRequest>, IPlayerLoopItem
         {
-            static TaskPool<UnityWebRequestAsyncOperationConfiguredSource> pool;
-            UnityWebRequestAsyncOperationConfiguredSource nextNode;
-            public ref UnityWebRequestAsyncOperationConfiguredSource NextNode => ref nextNode;
+            static TaskPool<UnityWebRequestAsyncOperationConfiguredSource> pool = new();
 
             static UnityWebRequestAsyncOperationConfiguredSource()
             {

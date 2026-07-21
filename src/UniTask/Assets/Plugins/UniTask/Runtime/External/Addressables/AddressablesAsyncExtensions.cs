@@ -93,11 +93,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AsyncOperationHandleConfiguredSource : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<AsyncOperationHandleConfiguredSource>
+        sealed class AsyncOperationHandleConfiguredSource : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<AsyncOperationHandleConfiguredSource> pool;
-            AsyncOperationHandleConfiguredSource nextNode;
-            public ref AsyncOperationHandleConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AsyncOperationHandleConfiguredSource> pool = new();
 
             static AsyncOperationHandleConfiguredSource()
             {
@@ -300,11 +298,9 @@ namespace Cysharp.Threading.Tasks
             return new UniTask<T>(AsyncOperationHandleConfiguredSource<T>.Create(handle, timing, progress, cancellationToken, cancelImmediately, autoReleaseWhenCanceled, out var token), token);
         }
 
-        sealed class AsyncOperationHandleConfiguredSource<T> : IUniTaskSource<T>, IPlayerLoopItem, ITaskPoolNode<AsyncOperationHandleConfiguredSource<T>>
+        sealed class AsyncOperationHandleConfiguredSource<T> : IUniTaskSource<T>, IPlayerLoopItem
         {
-            static TaskPool<AsyncOperationHandleConfiguredSource<T>> pool;
-            AsyncOperationHandleConfiguredSource<T> nextNode;
-            public ref AsyncOperationHandleConfiguredSource<T> NextNode => ref nextNode;
+            static TaskPool<AsyncOperationHandleConfiguredSource<T>> pool = new();
 
             static AsyncOperationHandleConfiguredSource()
             {

@@ -132,11 +132,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class TweenConfiguredSource : IUniTaskSource, ITaskPoolNode<TweenConfiguredSource>
+        sealed class TweenConfiguredSource : IUniTaskSource
         {
-            static TaskPool<TweenConfiguredSource> pool;
-            TweenConfiguredSource nextNode;
-            public ref TweenConfiguredSource NextNode => ref nextNode;
+            static TaskPool<TweenConfiguredSource> pool = new();
 
             static TweenConfiguredSource()
             {

@@ -31,11 +31,9 @@ namespace Cysharp.Threading.Tasks
             return new UniTask<AsyncGPUReadbackRequest>(AsyncGPUReadbackRequestAwaiterConfiguredSource.Create(asyncOperation, timing, cancellationToken, cancelImmediately, out var token), token);
         }
         
-        sealed class AsyncGPUReadbackRequestAwaiterConfiguredSource : IUniTaskSource<AsyncGPUReadbackRequest>, IPlayerLoopItem, ITaskPoolNode<AsyncGPUReadbackRequestAwaiterConfiguredSource>
+        sealed class AsyncGPUReadbackRequestAwaiterConfiguredSource : IUniTaskSource<AsyncGPUReadbackRequest>, IPlayerLoopItem
         {
-            static TaskPool<AsyncGPUReadbackRequestAwaiterConfiguredSource> pool;
-            AsyncGPUReadbackRequestAwaiterConfiguredSource nextNode;
-            public ref AsyncGPUReadbackRequestAwaiterConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AsyncGPUReadbackRequestAwaiterConfiguredSource> pool = new();
 
             static AsyncGPUReadbackRequestAwaiterConfiguredSource()
             {

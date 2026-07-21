@@ -45,11 +45,9 @@ namespace Cysharp.Threading.Tasks
             source.TrySetResult();
         }
 
-        sealed class EnumeratorPromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<EnumeratorPromise>
+        sealed class EnumeratorPromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<EnumeratorPromise> pool;
-            EnumeratorPromise nextNode;
-            public ref EnumeratorPromise NextNode => ref nextNode;
+            static TaskPool<EnumeratorPromise> pool = new();
 
             static EnumeratorPromise()
             {

@@ -86,11 +86,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AssetBundleRequestAllAssetsConfiguredSource : IUniTaskSource<UnityEngine.Object[]>, IPlayerLoopItem, ITaskPoolNode<AssetBundleRequestAllAssetsConfiguredSource>
+        sealed class AssetBundleRequestAllAssetsConfiguredSource : IUniTaskSource<UnityEngine.Object[]>, IPlayerLoopItem
         {
-            static TaskPool<AssetBundleRequestAllAssetsConfiguredSource> pool;
-            AssetBundleRequestAllAssetsConfiguredSource nextNode;
-            public ref AssetBundleRequestAllAssetsConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AssetBundleRequestAllAssetsConfiguredSource> pool = new();
 
             static AssetBundleRequestAllAssetsConfiguredSource()
             {

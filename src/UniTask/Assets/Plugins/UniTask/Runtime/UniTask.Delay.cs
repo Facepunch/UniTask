@@ -195,11 +195,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class YieldPromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<YieldPromise>
+        sealed class YieldPromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<YieldPromise> pool;
-            YieldPromise nextNode;
-            public ref YieldPromise NextNode => ref nextNode;
+            static TaskPool<YieldPromise> pool = new();
 
             static YieldPromise()
             {
@@ -304,11 +302,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class NextFramePromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<NextFramePromise>
+        sealed class NextFramePromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<NextFramePromise> pool;
-            NextFramePromise nextNode;
-            public ref NextFramePromise NextNode => ref nextNode;
+            static TaskPool<NextFramePromise> pool = new();
 
             static NextFramePromise()
             {
@@ -419,11 +415,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class WaitForEndOfFramePromise : IUniTaskSource, ITaskPoolNode<WaitForEndOfFramePromise>, System.Collections.IEnumerator
+        sealed class WaitForEndOfFramePromise : IUniTaskSource, System.Collections.IEnumerator
         {
-            static TaskPool<WaitForEndOfFramePromise> pool;
-            WaitForEndOfFramePromise nextNode;
-            public ref WaitForEndOfFramePromise NextNode => ref nextNode;
+            static TaskPool<WaitForEndOfFramePromise> pool = new();
 
             static WaitForEndOfFramePromise()
             {
@@ -546,11 +540,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class DelayFramePromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<DelayFramePromise>
+        sealed class DelayFramePromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<DelayFramePromise> pool;
-            DelayFramePromise nextNode;
-            public ref DelayFramePromise NextNode => ref nextNode;
+            static TaskPool<DelayFramePromise> pool = new();
 
             static DelayFramePromise()
             {
@@ -695,11 +687,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class DelayPromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<DelayPromise>
+        sealed class DelayPromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<DelayPromise> pool;
-            DelayPromise nextNode;
-            public ref DelayPromise NextNode => ref nextNode;
+            static TaskPool<DelayPromise> pool = new();
 
             static DelayPromise()
             {
@@ -827,11 +817,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class DelayIgnoreTimeScalePromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<DelayIgnoreTimeScalePromise>
+        sealed class DelayIgnoreTimeScalePromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<DelayIgnoreTimeScalePromise> pool;
-            DelayIgnoreTimeScalePromise nextNode;
-            public ref DelayIgnoreTimeScalePromise NextNode => ref nextNode;
+            static TaskPool<DelayIgnoreTimeScalePromise> pool = new();
 
             static DelayIgnoreTimeScalePromise()
             {
@@ -959,11 +947,9 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class DelayRealtimePromise : IUniTaskSource, IPlayerLoopItem, ITaskPoolNode<DelayRealtimePromise>
+        sealed class DelayRealtimePromise : IUniTaskSource, IPlayerLoopItem
         {
-            static TaskPool<DelayRealtimePromise> pool;
-            DelayRealtimePromise nextNode;
-            public ref DelayRealtimePromise NextNode => ref nextNode;
+            static TaskPool<DelayRealtimePromise> pool = new();
 
             static DelayRealtimePromise()
             {

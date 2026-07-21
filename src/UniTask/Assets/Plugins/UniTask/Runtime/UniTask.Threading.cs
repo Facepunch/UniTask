@@ -345,11 +345,9 @@ namespace Cysharp.Threading.Tasks
 
 #if NETCOREAPP3_1
 
-        sealed class ThreadPoolWorkItem : IThreadPoolWorkItem, ITaskPoolNode<ThreadPoolWorkItem>
+        sealed class ThreadPoolWorkItem : IThreadPoolWorkItem
         {
-            static TaskPool<ThreadPoolWorkItem> pool;
-            ThreadPoolWorkItem nextNode;
-            public ref ThreadPoolWorkItem NextNode => ref nextNode;
+            static TaskPool<ThreadPoolWorkItem> pool = new();
 
             static ThreadPoolWorkItem()
             {

@@ -56,11 +56,9 @@ namespace Cysharp.Threading.Tasks
             return new UniTask<T[]>(AsyncInstantiateOperationConfiguredSource<T>.Create(asyncOperation, timing, progress, cancellationToken, cancelImmediately, out var token), token);
         }
 
-        sealed class AsyncInstantiateOperationConfiguredSource : IUniTaskSource<UnityEngine.Object[]>, IPlayerLoopItem, ITaskPoolNode<AsyncInstantiateOperationConfiguredSource>
+        sealed class AsyncInstantiateOperationConfiguredSource : IUniTaskSource<UnityEngine.Object[]>, IPlayerLoopItem
         {
-            static TaskPool<AsyncInstantiateOperationConfiguredSource> pool;
-            AsyncInstantiateOperationConfiguredSource nextNode;
-            public ref AsyncInstantiateOperationConfiguredSource NextNode => ref nextNode;
+            static TaskPool<AsyncInstantiateOperationConfiguredSource> pool = new();
 
             static AsyncInstantiateOperationConfiguredSource()
             {
@@ -218,12 +216,10 @@ namespace Cysharp.Threading.Tasks
             }
         }
 
-        sealed class AsyncInstantiateOperationConfiguredSource<T> : IUniTaskSource<T[]>, IPlayerLoopItem, ITaskPoolNode<AsyncInstantiateOperationConfiguredSource<T>>
+        sealed class AsyncInstantiateOperationConfiguredSource<T> : IUniTaskSource<T[]>, IPlayerLoopItem
             where T : UnityEngine.Object
         {
-            static TaskPool<AsyncInstantiateOperationConfiguredSource<T>> pool;
-            AsyncInstantiateOperationConfiguredSource<T> nextNode;
-            public ref AsyncInstantiateOperationConfiguredSource<T> NextNode => ref nextNode;
+            static TaskPool<AsyncInstantiateOperationConfiguredSource<T>> pool = new();
 
             static AsyncInstantiateOperationConfiguredSource()
             {
