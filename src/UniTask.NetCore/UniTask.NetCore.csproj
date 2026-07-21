@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net7.0;netstandard2.1;netstandard2.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;netstandard2.1;netstandard2.0</TargetFrameworks>
     <AssemblyName>UniTask</AssemblyName>
-    <LangVersion>8.0</LangVersion>
+    <LangVersion>9.0</LangVersion>
     <RootNamespace>Cysharp.Threading.Tasks</RootNamespace>
     <DefineConstants>UNITASK_NETCORE</DefineConstants>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
