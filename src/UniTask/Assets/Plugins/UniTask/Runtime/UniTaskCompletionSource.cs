@@ -316,11 +316,9 @@ namespace Cysharp.Threading.Tasks
         }
     }
 
-    public class AutoResetUniTaskCompletionSource : IUniTaskSource, ITaskPoolNode<AutoResetUniTaskCompletionSource>, IPromise
+    public class AutoResetUniTaskCompletionSource : IUniTaskSource, IPromise
     {
-        static TaskPool<AutoResetUniTaskCompletionSource> pool;
-        AutoResetUniTaskCompletionSource nextNode;
-        public ref AutoResetUniTaskCompletionSource NextNode => ref nextNode;
+        static TaskPool<AutoResetUniTaskCompletionSource> pool = new();
 
         static AutoResetUniTaskCompletionSource()
         {
@@ -440,11 +438,9 @@ namespace Cysharp.Threading.Tasks
         }
     }
 
-    public class AutoResetUniTaskCompletionSource<T> : IUniTaskSource<T>, ITaskPoolNode<AutoResetUniTaskCompletionSource<T>>, IPromise<T>
+    public class AutoResetUniTaskCompletionSource<T> : IUniTaskSource<T>, IPromise<T>
     {
-        static TaskPool<AutoResetUniTaskCompletionSource<T>> pool;
-        AutoResetUniTaskCompletionSource<T> nextNode;
-        public ref AutoResetUniTaskCompletionSource<T> NextNode => ref nextNode;
+        static TaskPool<AutoResetUniTaskCompletionSource<T>> pool = new();
 
         static AutoResetUniTaskCompletionSource()
         {

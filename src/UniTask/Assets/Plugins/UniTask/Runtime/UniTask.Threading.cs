@@ -196,16 +196,13 @@ namespace Cysharp.Threading.Tasks
         {
             static readonly WaitCallback switchToCallback = Callback;
 
-            class PooledRunner : ITaskPoolNode<PooledRunner>
+            class PooledRunner
             {
-                PooledRunner nextNode;
-                ref PooledRunner ITaskPoolNode<PooledRunner>.NextNode => ref nextNode;
-
                 public Action Continuation;
                 public object PoolWorkItem;
             };
 
-            static TaskPool<PooledRunner> pooledRunners;
+            static TaskPool<PooledRunner> pooledRunners = new();
             static bool usePoolRunners;
 
             public bool IsCompleted => false;

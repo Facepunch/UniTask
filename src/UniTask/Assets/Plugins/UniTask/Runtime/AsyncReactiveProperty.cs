@@ -82,13 +82,11 @@ namespace Cysharp.Threading.Tasks
             isValueType = typeof(T).IsValueType;
         }
 
-        sealed class WaitAsyncSource : IUniTaskSource<T>, ITriggerHandler<T>, ITaskPoolNode<WaitAsyncSource>
+        sealed class WaitAsyncSource : IUniTaskSource<T>, ITriggerHandler<T>
         {
             static Action<object> cancellationCallback = CancellationCallback;
 
-            static TaskPool<WaitAsyncSource> pool;
-            WaitAsyncSource nextNode;
-            ref WaitAsyncSource ITaskPoolNode<WaitAsyncSource>.NextNode => ref nextNode;
+            static TaskPool<WaitAsyncSource> pool = new();
 
             static WaitAsyncSource()
             {
@@ -400,13 +398,11 @@ namespace Cysharp.Threading.Tasks
             isValueType = typeof(T).IsValueType;
         }
 
-        sealed class WaitAsyncSource : IUniTaskSource<T>, ITriggerHandler<T>, ITaskPoolNode<WaitAsyncSource>
+        sealed class WaitAsyncSource : IUniTaskSource<T>, ITriggerHandler<T>
         {
             static Action<object> cancellationCallback = CancellationCallback;
 
-            static TaskPool<WaitAsyncSource> pool;
-            WaitAsyncSource nextNode;
-            ref WaitAsyncSource ITaskPoolNode<WaitAsyncSource>.NextNode => ref nextNode;
+            static TaskPool<WaitAsyncSource> pool = new();
 
             static WaitAsyncSource()
             {

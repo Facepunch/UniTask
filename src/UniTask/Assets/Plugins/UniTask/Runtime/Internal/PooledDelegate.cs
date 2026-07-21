@@ -3,12 +3,9 @@ using System.Runtime.CompilerServices;
 
 namespace Cysharp.Threading.Tasks.Internal
 {
-    internal sealed class PooledDelegate<T> : ITaskPoolNode<PooledDelegate<T>>
+    internal sealed class PooledDelegate<T>
     {
-        static TaskPool<PooledDelegate<T>> pool;
-
-        PooledDelegate<T> nextNode;
-        public ref PooledDelegate<T> NextNode => ref nextNode;
+        static TaskPool<PooledDelegate<T>> pool = new();
 
         static PooledDelegate()
         {

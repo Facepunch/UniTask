@@ -49,10 +49,10 @@ namespace Cysharp.Threading.Tasks.CompilerServices
         }
     }
 
-    internal sealed class AsyncUniTaskVoid<TStateMachine> : IStateMachineRunner, ITaskPoolNode<AsyncUniTaskVoid<TStateMachine>>, IUniTaskSource
+    internal sealed class AsyncUniTaskVoid<TStateMachine> : IStateMachineRunner, IUniTaskSource
         where TStateMachine : IAsyncStateMachine
     {
-        static TaskPool<AsyncUniTaskVoid<TStateMachine>> pool;
+        static TaskPool<AsyncUniTaskVoid<TStateMachine>> pool = new();
 
 #if ENABLE_IL2CPP
         public Action ReturnAction { get; }
@@ -86,9 +86,6 @@ namespace Cysharp.Threading.Tasks.CompilerServices
         {
             TaskPool.RegisterSizeGetter(typeof(AsyncUniTaskVoid<TStateMachine>), () => pool.Size);
         }
-
-        AsyncUniTaskVoid<TStateMachine> nextNode;
-        public ref AsyncUniTaskVoid<TStateMachine> NextNode => ref nextNode;
 
         public void Return()
         {
@@ -125,10 +122,10 @@ namespace Cysharp.Threading.Tasks.CompilerServices
         }
     }
 
-    internal sealed class AsyncUniTask<TStateMachine> : IStateMachineRunnerPromise, IUniTaskSource, ITaskPoolNode<AsyncUniTask<TStateMachine>>
+    internal sealed class AsyncUniTask<TStateMachine> : IStateMachineRunnerPromise, IUniTaskSource
         where TStateMachine : IAsyncStateMachine
     {
-        static TaskPool<AsyncUniTask<TStateMachine>> pool;
+        static TaskPool<AsyncUniTask<TStateMachine>> pool = new();
 
 #if ENABLE_IL2CPP
         readonly Action returnDelegate;  
@@ -157,9 +154,6 @@ namespace Cysharp.Threading.Tasks.CompilerServices
             runnerPromiseFieldRef = result; // set runner before copied.
             result.stateMachine = stateMachine; // copy struct StateMachine(in release build).
         }
-
-        AsyncUniTask<TStateMachine> nextNode;
-        public ref AsyncUniTask<TStateMachine> NextNode => ref nextNode;
 
         static AsyncUniTask()
         {
@@ -247,10 +241,10 @@ namespace Cysharp.Threading.Tasks.CompilerServices
         }
     }
 
-    internal sealed class AsyncUniTask<TStateMachine, T> : IStateMachineRunnerPromise<T>, IUniTaskSource<T>, ITaskPoolNode<AsyncUniTask<TStateMachine, T>>
+    internal sealed class AsyncUniTask<TStateMachine, T> : IStateMachineRunnerPromise<T>, IUniTaskSource<T>
         where TStateMachine : IAsyncStateMachine
     {
-        static TaskPool<AsyncUniTask<TStateMachine, T>> pool;
+        static TaskPool<AsyncUniTask<TStateMachine, T>> pool = new();
 
 #if ENABLE_IL2CPP
         readonly Action returnDelegate;  
@@ -280,9 +274,6 @@ namespace Cysharp.Threading.Tasks.CompilerServices
             runnerPromiseFieldRef = result; // set runner before copied.
             result.stateMachine = stateMachine; // copy struct StateMachine(in release build).
         }
-
-        AsyncUniTask<TStateMachine, T> nextNode;
-        public ref AsyncUniTask<TStateMachine, T> NextNode => ref nextNode;
 
         static AsyncUniTask()
         {

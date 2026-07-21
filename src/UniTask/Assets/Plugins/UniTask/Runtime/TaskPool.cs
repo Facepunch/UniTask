@@ -60,57 +60,32 @@ namespace Cysharp.Threading.Tasks
         }
     }
 
-    public interface ITaskPoolNode<T>
-    {
-        ref T NextNode { get; }
-    }
-
     // mutable struct, don't mark readonly.
-    [StructLayout(LayoutKind.Auto)]
-    public struct TaskPool<T>
-        where T : class, ITaskPoolNode<T>
+    public class TaskPool<T>
+        where T : class
     {
         int size;
-        T root;
+        ConcurrentQueue<T> queue = new();
 
         public int Size => size;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPop(out T result)
         {
-            while (true)
+            bool dequed = queue.TryDequeue(out result);
+            if (dequed)
             {
-                T currRoot = root;
-                if (currRoot == null)
-                {
-                    result = default;
-                    return false;
-                }
-                if (Interlocked.CompareExchange(ref root, root.NextNode, currRoot) == currRoot)
-                {
-                    Interlocked.Decrement(ref size);
-                    result = currRoot;
-                    return true;
-                }
+                Interlocked.Decrement(ref size);
             }
+            return dequed;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryPush(T item)
         {
-            while (size < TaskPool.MaxPoolSize)
-            {
-                T currRoot = root;
-                // important - ensure it's fully setup before competing for the root, otherwise if we win,
-                // then another thread can immediatelly steal partially setup item
-                item.NextNode = currRoot;
-                if (Interlocked.CompareExchange(ref root, item, currRoot) == currRoot)
-                {
-                    Interlocked.Increment(ref size);
-                    return true;
-                }
-            }
-            return false;
+            queue.Enqueue(item);
+            Interlocked.Increment(ref size);
+            return true;
         }
     }
 }
