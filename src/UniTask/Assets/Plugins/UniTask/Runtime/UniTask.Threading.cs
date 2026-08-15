@@ -242,14 +242,22 @@ namespace Cysharp.Threading.Tasks
                 continuation();
             }
 
+            [ThreadStatic]
             static object[] workItemParams;
             static Func<object> createWorkItem;
             static Action<object, object, object> updateWorkItem;
+
+            [ThreadStatic]
             static object[] enqueueParams;
             static Action<object> enqueueWorkItem;
 
             public static void SetPoolRunnersActive(bool newState)
             {
+                if (newState == usePoolRunners)
+                {
+                    return;
+                }
+
                 if (newState)
                 {
                     Assembly mscorlibAssembly = Assembly.GetAssembly(typeof(ThreadPool));
@@ -269,6 +277,17 @@ namespace Cysharp.Threading.Tasks
                     // using lambdas to reduce amount of manually captured/cached state
                     createWorkItem = () =>
                     {
+                        if (workItemParams == null)
+                        {
+                            workItemParams = new object[]
+                            { // QueueUserWorkItemCallback ctor params
+                                /* callback */ null, 
+                                /* stateObj */ null, 
+                                /* isCompressed */ false, 
+                                /* stackMark */ null
+                            };
+                        }
+
                         object stackMark = Activator.CreateInstance(stackMarkType); // value type
                         workItemParams[3] = stackMark;
                         BindingFlags ctorFlags = BindingFlags.DeclaredOnly | BindingFlags.NonPublic
@@ -298,22 +317,23 @@ namespace Cysharp.Threading.Tasks
                             | BindingFlags.Public;
                     MethodInfo enqueueMethod = threadPoolWorkQueueType.GetMember("Enqueue", publicFieldFlags)[0]
                             as MethodInfo;
+
                     enqueueWorkItem = (object callback) =>
                     {
+                        if (enqueueParams == null)
+                        {
+                            enqueueParams = new object[]
+                            { // ThreadPoolWorkQueue.Enqueue params
+                                /* callback */ null,
+                                /* forceGlobal: */ true
+                            };
+                        }
+
                         enqueueParams[0] = callback;
                         // TODO: we use isDefault as false, which prevents context from flowing
                         // This could be a problem for OnContinue (as it tries to flow context downstream)
                         enqueueMethod.Invoke(globalWorkQueue, enqueueParams);
                     };
-
-                    // defaults
-                    workItemParams = new object[] { 
-                        /* callback */ null, 
-                        /* stateObj */ null, 
-                        /* isCompressed */ false, 
-                        /* stackMark */ null
-                    };
-                    enqueueParams = new object[] { /* callback */ null, /* forceGlobal: */ true };
                 }
 
                 usePoolRunners = newState;
